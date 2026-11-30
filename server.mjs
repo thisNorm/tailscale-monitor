@@ -81,7 +81,7 @@ export async function startServer({ env = process.env, dbPath, source, notifiers
   // shortcut: sessions live in memory, so a server restart logs everyone out; persist them if that becomes annoying.
   const sessions = new Map();
   const failures = new Map();
-  const sessionOf = req => /(?:^|;s*)tsm_session=([a-f0-9]{64})/.exec(req.headers.cookie || '')?.[1];
+  const sessionOf = req => /(?:^|;\s*)tsm_session=([a-f0-9]{64})/.exec(req.headers.cookie || '')?.[1];
   const canEdit = req => {
     if (!password) return true;
     const token = sessionOf(req), expires = token && sessions.get(token);

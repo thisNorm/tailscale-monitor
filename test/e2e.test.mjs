@@ -55,7 +55,8 @@ test('UC0 access: open read mode, login for changes, host check and same-site wr
   assert.equal((await write('/api/login', { username: 'invako', password: `${password}x` })).status, 401);
   const login = await write('/api/login', { username: 'invako', password });
   assert.equal(login.status, 200);
-  const cookie = login.headers.get('set-cookie').split(';')[0];
+  // Browsers send other cookies for the same host first ("a=b; tsm_session=…").
+  const cookie = `other=1; ${login.headers.get('set-cookie').split(';')[0]}`;
   assert.match(login.headers.get('set-cookie'), /HttpOnly; SameSite=Strict/);
   assert.equal((await (await fetch(`${e.base}/api/state`, { headers: { cookie } })).json()).canEdit, true);
   const id = anonymous.devices[0]?.id ?? (await e.poll()).devices[0].id;
